@@ -395,6 +395,8 @@ Paygate 0.1.5 binds credentials to the exact HTTP method, registered route, raw-
 
 Credentials created by Paygate 0.1.4 do not satisfy the hardened 0.1.5 boundary and will be rejected after rollout. Keep the existing file-backed root-key volume and current MPP challenge-binding secret unchanged during the upgrade, and tell clients to request a fresh challenge and pay again when an older credential fails. A rollback is security-sensitive because it can re-enable acceptance of legacy credentials; use it only as an explicitly reviewed incident action.
 
+Paygate 0.1.8 and later also bind MPP credentials to the route, method, and capability they were issued for. MPP credentials issued by Paygate 0.1.7 or earlier are rejected after rollout until they expire (at most 24 hours), so affected clients must request a fresh challenge and pay again.
+
 ### Verify A Report
 
 ```bash
@@ -481,7 +483,7 @@ Pricing:
 
 | Environment variable | Required when | Purpose |
 | --- | --- | --- |
-| `PAYGATE_ENABLED` | Always useful | Enables Paygate payment protection when `true`. Defaults to `true` in `application.yml`, but `scripts/local-dev-env.sh` defaults it to `false`. |
+| `PAYGATE_ENABLED` | Always useful | Enables Paygate payment protection when `true`. Must be exactly `true` or `false` (any case); other values fail startup. Defaults to `true` in `application.yml`, but `scripts/local-dev-env.sh` defaults it to `false`. |
 | `PAYGATE_TEST_MODE` | Local test mode | Enables local test challenges. |
 | `PAYGATE_ROOT_KEY_STORE` | Local test mode | Use `memory` for local test-mode challenge keys. |
 | `SPRING_PROFILES_ACTIVE` | Local test mode | Use `local` for local test-mode runs. |
