@@ -39,21 +39,30 @@ public class SafeHttpClient {
 
   public SafeHttpResponse fetch(
       String domain, List<InetAddress> vettedAddresses, HttpMethod method, String path) {
+    return fetch(domain, vettedAddresses, method, URI.create("https://" + domain + path));
+  }
+
+  // Test seam: production callers use the overload above, which only builds HTTPS URIs.
+  SafeHttpResponse fetch(
+      String domain, List<InetAddress> vettedAddresses, HttpMethod method, URI uri) {
     try (CloseableHttpClient hc = buildClient(domain, vettedAddresses)) {
       RestClient client =
           RestClient.builder()
               .requestFactory(new HttpComponentsClientHttpRequestFactory(hc))
               .build();
+      // close=false: closing the response would drain the rest of the target's body, defeating
+      // maxBodyBytes. Closing the per-fetch client releases the connection without draining it.
       return
           client
               .method(method)
-              .uri(URI.create("https://" + domain + path))
+              .uri(uri)
               .exchange(
                   (request, response) ->
                       new SafeHttpResponse(
                           response.getStatusCode().value(),
                           limitedHeaders(response.getHeaders()),
-                          limitedBody(response.getBody())));
+                          limitedBody(response.getBody())),
+                  false);
     } catch (Exception ex) {
       throw mapException(ex);
     }
@@ -109,7 +118,13 @@ public class SafeHttpClient {
             .setDnsResolver(resolver)
             .setDefaultConnectionConfig(connectionConfig)
             .build();
-    return HttpClients.custom().setConnectionManager(cm).setDefaultRequestConfig(config).disableCookieManagement().build();
+    // Default retries sleep for the target's Retry-After, which has no upper bound.
+    return HttpClients.custom()
+        .setConnectionManager(cm)
+        .setDefaultRequestConfig(config)
+        .disableCookieManagement()
+        .disableAutomaticRetries()
+        .build();
   }
 
   private RuntimeException mapException(Exception ex) {

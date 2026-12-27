@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Disabled automatic HTTP retries for target fetches, so a target's `429`/`503` and `Retry-After` can no longer stall a report. A transient target failure is now reported on the first attempt.
+- Stopped downloading target response bodies once `REFERENCE_MAX_BODY_BYTES` is reached; the remainder was previously read and discarded.
+
 ## [0.1.5] - 2026-09-24
 
 - Upgraded the Paygate Spring Boot starter and LNbits modules to 0.1.7, Spring Boot to 4.0.8, and Tomcat to 11.0.25 for upstream dependency security updates (Boot 4.0.8's BOM still selects Tomcat 11.0.24).
