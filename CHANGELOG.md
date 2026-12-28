@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Upgraded the Paygate Spring Boot starter and LNbits modules to 0.1.9, which includes the 0.1.8 fixes for GHSA-rfqx-3xg8-9gqf, and Spring Boot to 4.1.4. Removed the explicit Tomcat pin; Spring Boot now manages Tomcat 11.0.30.
+- MPP credentials issued before this release are rejected until they expire (at most 24 hours), so affected clients must request a new challenge and pay again. Request paths containing dot segments, empty segments, or `;` parameters now receive `400`.
+- Startup now fails if `PAYGATE_ENABLED` is not exactly `true` or `false` (any case), or if the MPP challenge-binding secret is a single repeated byte.
 - Disabled automatic HTTP retries for target fetches, so a target's `429`/`503` and `Retry-After` can no longer stall a report. A transient target failure is now reported on the first attempt.
 - Stopped downloading target response bodies once `REFERENCE_MAX_BODY_BYTES` is reached; the remainder was previously read and discarded.
 
